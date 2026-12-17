@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Choose the App Store, Google Play, or the website. This page does not redirect automatically.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Continue to the app</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f4ef;
+      --ink: #1c1915;
+      --muted: #3e3a34;
+      --card: #fffdf9;
+      --card-hover: #f3efe6;
+      --line: #6f675c;
+      --focus: #14382f;
+      --kicker: #14382f;
+      --badge-bg: #d7efe4;
+      --badge-ink: #0e332b;
+      --url: #3a352e;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141311;
+        --ink: #f6f3ec;
+        --muted: #d4cdc2;
+        --card: #1e1c19;
+        --card-hover: #2a2723;
+        --line: #a79f93;
+        --focus: #9fe0c8;
+        --kicker: #9fe0c8;
+        --badge-bg: #1a3d33;
+        --badge-ink: #d9f6ea;
+        --url: #d4cdc2;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, "Segoe UI", sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      padding:
+        max(1.25rem, env(safe-area-inset-top))
+        max(1.25rem, env(safe-area-inset-right))
+        max(2rem, env(safe-area-inset-bottom))
+        max(1.25rem, env(safe-area-inset-left));
+    }
+
+    .wrap { max-width: 34rem; margin: 0 auto; }
+
+    .eyebrow {
+      margin: 0 0 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--kicker);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Palatino, "Palatino Linotype", "Iowan Old Style", Georgia, serif;
+      font-size: clamp(1.85rem, 1.4rem + 2vw, 2.4rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
+
+    #intro { margin: 1rem 0 0; color: var(--muted); }
+
+    main { margin-top: 1.5rem; }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .choice {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-height: 3.25rem;
+      padding: 0.95rem 1rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 0.85rem;
+      background: var(--card);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .choice:hover { background: var(--card-hover); }
+
+    .choice:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .choice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .kicker {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--kicker);
+    }
+
+    .choice-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+      text-decoration-thickness: 1px;
+    }
+
+    .choice-detail { color: var(--muted); }
+
+    .choice-url {
+      color: var(--url);
+      font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace;
+      font-size: 0.8125rem;
+      overflow-wrap: anywhere;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    #suggestion { margin: 1rem 0 0; color: var(--muted); }
+
+    footer { margin-top: 1.75rem; color: var(--muted); font-size: 0.95rem; }
+
+    footer p { margin: 0; }
+
+    .skip {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip:focus {
+      position: fixed;
+      left: 0.75rem;
+      top: 0.75rem;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 0.55rem 0.8rem;
+      overflow: visible;
+      clip-path: none;
+      background: var(--ink);
+      color: var(--bg);
+      z-index: 2;
+      text-decoration: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    @media (forced-colors: active) {
+      body { background: Canvas; color: CanvasText; }
+      .choice {
+        background: Canvas;
+        color: CanvasText;
+        border-color: CanvasText;
+      }
+      .kicker,
+      .choice-detail,
+      .choice-url,
+      #intro,
+      #suggestion,
+      footer { color: CanvasText; }
+      .badge {
+        background: Canvas;
+        color: CanvasText;
+        border: 1px solid CanvasText;
+      }
+      .skip:focus { background: Highlight; color: HighlightText; }
+      .choice:focus-visible { outline-color: Highlight; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#destinations">Skip to destinations</a>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">Use App</p>
+      <h1>Continue to the app</h1>
+    </header>
+    <main>
+      <p id="intro">This is the manual page for a Facebook Use App button. Choose the App Store, Google Play, or the website. Nothing opens until you follow a link, including when a screen reader, a keyboard, or an in-app browser is in the way.</p>
+      <section id="destinations" aria-labelledby="dest-heading">
+        <h2 id="dest-heading">Destinations</h2>
+        <ul>
+          <li>
+            <a class="choice" data-platform="ios" href="https://apps.apple.com/app/idXXXXXXXXXX" rel="noopener noreferrer" aria-labelledby="ios-title ios-detail" aria-describedby="ios-url">
+              <span class="choice-top"><span class="kicker">Apple</span></span>
+              <span class="choice-title" id="ios-title">App Store</span>
+              <span class="choice-detail" id="ios-detail">iPhone, iPad, and iPod</span>
+              <span class="choice-url" id="ios-url">https://apps.apple.com/app/idXXXXXXXXXX</span>
+            </a>
+          </li>
+          <li>
+            <a class="choice" data-platform="android" href="https://play.google.com/store/apps/details?id=xxxxxxxxxxx" rel="noopener noreferrer" aria-labelledby="android-title android-detail" aria-describedby="android-url">
+              <span class="choice-top"><span class="kicker">Google</span></span>
+              <span class="choice-title" id="android-title">Google Play</span>
+              <span class="choice-detail" id="android-detail">Android phones and tablets</span>
+              <span class="choice-url" id="android-url">https://play.google.com/store/apps/details?id=xxxxxxxxxxx</span>
+            </a>
+          </li>
+          <li>
+            <a class="choice" data-platform="web" href="https://devomman.com" rel="noopener noreferrer" aria-labelledby="web-title web-detail" aria-describedby="web-url">
+              <span class="choice-top"><span class="kicker">Web</span></span>
+              <span class="choice-title" id="web-title">Website</span>
+              <span class="choice-detail" id="web-detail">Desktop and other browsers</span>
+              <span class="choice-url" id="web-url">https://devomman.com</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+      <p id="suggestion" role="status">Choose a destination. This page will not open one for you.</p>
+    </main>
+    <footer>
+      <p>Replace the three link addresses in this file before you upload it. The automatic redirect stays in redirect-app.html.</p>
+    </footer>
+  </div>
+  <script>
+(function () {
+  "use strict";
+
+  function platformFrom(nav) {
+    var ua = nav && nav.userAgent ? String(nav.userAgent) : "";
+    var platformName = nav && nav.platform ? String(nav.platform) : "";
+    var touch = nav && nav.maxTouchPoints ? Number(nav.maxTouchPoints) : 0;
+    if (!(touch === touch) || touch === Infinity) touch = 0;
+    if (/Windows Phone|IEMobile/i.test(ua)) return "web";
+    if (/Android/i.test(ua)) return "android";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+    if (platformName === "MacIntel" && touch > 1) return "ios";
+    return "web";
+  }
+
+  function markSuggestion(doc, nav) {
+    var platform = platformFrom(nav);
+    var link = doc.querySelector('a.choice[data-platform="' + platform + '"]');
+    if (!link) return;
+    var badge = doc.createElement("span");
+    badge.className = "badge";
+    badge.textContent = "For this device";
+    var top = link.querySelector(".choice-top");
+    (top || link).appendChild(badge);
+    var status = doc.getElementById("suggestion");
+    var title = link.querySelector(".choice-title");
+    if (status && title) {
+      status.textContent = title.textContent + " is the match for this device. It stays closed until you use the link.";
+    }
+  }
+
+  if (typeof document !== "undefined" && typeof navigator !== "undefined") {
+    markSuggestion(document, navigator);
+  }
+
+  if (typeof module !== "undefined" && module.exports &&
+      typeof process !== "undefined" && process.env && process.env.REDIRECT_TEST === "1") {
+    module.exports = {
+      platformFrom: platformFrom,
+      markSuggestion: markSuggestion
+    };
+  }
+})();
+  </script>
+</body>
+</html>
