@@ -1,20 +1,368 @@
-<!DOCTYPE HTML>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>Online Redirection by Devomman</title>
-<script type="text/javascript"> // <![CDATA[
-//iPhone User:
-if((navigator.userAgent.match(/iPhone|iPad/i))) {
-    window.location = "https://apps.apple.com/app/xxxxxxxx";}
-//Android User:
-else if((navigator.userAgent.match(/android|Tablet/i))) {
-    window.location = "https://play.google.com/store/apps/details?xxxxxxxxxxx";}
-//Website User:
-else  {
-    window.location = "http://devomman.com";}
-// This Code Generate by Muhammad Omman
-// email:devomman@gmail.com
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Redirecting to the app</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      font: 1rem/1.5 system-ui, sans-serif;
+      background: #fff;
+      color: #1a1a1a;
+    }
+    #redirect-status { margin: 0; max-width: 36rem; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #111; color: #f3f3f3; }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Edit CONFIG, then upload this file and paste its URL into the Facebook Page "Use App" button.
+    Apple mobile devices open iosStoreUrl, Android opens androidStoreUrl, and everyone else opens webUrl.
+    Optional deep links try the installed app first. Leave them empty to go straight to the store or website.
+    Destinations come only from CONFIG. The query string is ignored so this file cannot be used as an open redirect.
+    Originally published by Muhammad Omman (devomman@gmail.com).
+  -->
+  <p id="redirect-status" role="status">Redirecting…</p>
+  <noscript>
+    <p>JavaScript is off, so this page cannot choose a destination automatically.</p>
+  </noscript>
+  <script>
+(function () {
+  "use strict";
+
+  var CONFIG = {
+    iosStoreUrl: "https://apps.apple.com/app/idXXXXXXXXXX",
+    androidStoreUrl: "https://play.google.com/store/apps/details?id=xxxxxxxxxxx",
+    webUrl: "https://devomman.com",
+    // Optional custom scheme, such as "myapp://open". http and https are rejected here.
+    iosDeepLink: "",
+    androidDeepLink: "",
+    // Application id used only to build an Android intent. Example: com.example.app
+    androidPackage: "",
+    // Wait for the app to open before the store. Clamped to 700–4000 milliseconds.
+    fallbackDelayMs: 1600
+  };
+
+  function isBlockedScheme(scheme) {
+    var blocked = [
+      "javascript",
+      "data",
+      "vbscript",
+      "file",
+      "blob",
+      "filesystem",
+      "http",
+      "https",
+      "about",
+      "chrome",
+      "chrome-extension",
+      "intent",
+      "market",
+      "content"
+    ];
+    var i;
+    for (i = 0; i < blocked.length; i += 1) {
+      if (blocked[i] === scheme) return true;
+    }
+    return false;
+  }
+
+  function isSafeHttpUrl(value) {
+    if (typeof value !== "string" || value.length < 8 || value.length > 2048) return false;
+    if (/[\u0000-\u001f\u007f\\<>\s]/.test(value)) return false;
+    if (/%00|%0d|%0a/i.test(value)) return false;
+    var match = /^(https?):\/\/([^@/?#]+)([/?#][\S]*)?$/i.exec(value);
+    if (!match) return false;
+    var scheme = match[1].toLowerCase();
+    var hostport = match[2];
+    var split = splitHostPort(hostport);
+    if (!split || !isSafeHost(split.host)) return false;
+    if (split.port) {
+      var portNum = Number(split.port);
+      if (!/^\d+$/.test(split.port) || portNum < 1 || portNum > 65535) return false;
+    }
+    if (scheme === "http") {
+      var local = split.host.toLowerCase();
+      if (local !== "localhost" && local !== "127.0.0.1" && local !== "[::1]") return false;
+    }
+    return true;
+  }
+
+  function splitHostPort(hostport) {
+    var host = hostport;
+    var port = "";
+    if (hostport.charAt(0) === "[") {
+      var end = hostport.indexOf("]");
+      if (end < 0) return null;
+      host = hostport.slice(0, end + 1);
+      var rest = hostport.slice(end + 1);
+      if (rest) {
+        if (rest.charAt(0) !== ":") return null;
+        port = rest.slice(1);
+      }
+    } else {
+      var colon = hostport.lastIndexOf(":");
+      if (colon !== -1) {
+        host = hostport.slice(0, colon);
+        port = hostport.slice(colon + 1);
+      }
+    }
+    return { host: host, port: port };
+  }
+
+  function isSafeHost(host) {
+    if (!host) return false;
+    if (host.charAt(0) === "[" && host.charAt(host.length - 1) === "]") {
+      return /^\[[0-9A-Fa-f:.]+\]$/.test(host);
+    }
+    if (!/^[A-Za-z0-9.-]+$/.test(host)) return false;
+    if (host.charAt(0) === "." || host.charAt(host.length - 1) === ".") return false;
+    if (host.indexOf("..") !== -1) return false;
+    return true;
+  }
+
+  function isSafeDeepLink(value) {
+    if (typeof value !== "string" || value.length < 3 || value.length > 2048) return false;
+    if (/[\u0000-\u001f\u007f\\<>\s#;@]/.test(value)) return false;
+    if (/%00|%0d|%0a|%23|%3b|%5c/i.test(value)) return false;
+    var match = /^([a-z][a-z0-9+.-]*):(.+)$/i.exec(value);
+    if (!match) return false;
+    var scheme = match[1].toLowerCase();
+    if (scheme.length > 64 || isBlockedScheme(scheme)) return false;
+    if (/intent/i.test(match[2])) return false;
+    return true;
+  }
+
+  function isSafeAndroidPackage(value) {
+    if (typeof value !== "string" || value.length < 3 || value.length > 255) return false;
+    return /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(value);
+  }
+
+  function clampDelay(value) {
+    var n = Number(value);
+    if (!(n === n) || n === Infinity || n === -Infinity) return 1600;
+    n = Math.round(n);
+    if (n < 700) return 700;
+    if (n > 4000) return 4000;
+    return n;
+  }
+
+  function detectPlatform(env) {
+    var ua = env && env.userAgent ? String(env.userAgent) : "";
+    var platformName = env && env.platform ? String(env.platform) : "";
+    var touch = env && env.maxTouchPoints ? Number(env.maxTouchPoints) : 0;
+    if (!(touch === touch) || touch === Infinity) touch = 0;
+    var uaPlatform = "";
+    if (env && env.userAgentData && env.userAgentData.platform) {
+      uaPlatform = String(env.userAgentData.platform);
+    }
+    // Some old Windows Phone UAs contain "Android" for compatibility.
+    if (/Windows Phone|IEMobile/i.test(ua)) return "web";
+    if (/^android$/i.test(uaPlatform)) return "android";
+    if (/^ios$/i.test(uaPlatform)) return "ios";
+    if (/Android/i.test(ua)) return "android";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+    // iPadOS 13 and later can report a desktop Macintosh UA while still being touch-first.
+    if (platformName === "MacIntel" && touch > 1) return "ios";
+    return "web";
+  }
+
+  function buildAndroidIntent(deepLink, packageName, fallbackUrl) {
+    if (!isSafeDeepLink(deepLink) || !isSafeAndroidPackage(packageName) || !isSafeHttpUrl(fallbackUrl)) {
+      return "";
+    }
+    var match = /^([a-z][a-z0-9+.-]*):(.*)$/i.exec(deepLink);
+    if (!match) return "";
+    var scheme = match[1];
+    var rest = match[2];
+    if (rest.indexOf("//") === 0) rest = rest.slice(2);
+    if (!rest || /[#;@\\\s]/.test(rest) || /[#;@\\\s]/.test(scheme)) return "";
+    if (/%23|%3b|%5c|%00|%0a|%0d/i.test(rest)) return "";
+    if (/intent/i.test(rest)) return "";
+    return "intent://" + rest + "#Intent;scheme=" + scheme +
+      ";package=" + packageName +
+      ";S.browser_fallback_url=" + encodeURIComponent(fallbackUrl) + ";end";
+  }
+
+  function destinationFor(config, platform) {
+    if (platform === "ios") return config.iosStoreUrl;
+    if (platform === "android") return config.androidStoreUrl;
+    return config.webUrl;
+  }
+
+  function deepLinkFor(config, platform) {
+    if (platform === "ios") return config.iosDeepLink || "";
+    if (platform === "android") return config.androidDeepLink || "";
+    return "";
+  }
+
+  function planRedirect(config, env) {
+    // location.search is intentionally unused. A ?url= parameter must not navigate.
+    var platform = detectPlatform(env || {});
+    var destination = destinationFor(config, platform);
+    if (!isSafeHttpUrl(destination)) {
+      return {
+        type: "stay",
+        reason: "This page did not redirect because the destination URL is not an allowed http(s) address."
+      };
+    }
+    var deepLink = deepLinkFor(config, platform);
+    if (deepLink && isSafeDeepLink(deepLink)) {
+      var primary = deepLink;
+      if (platform === "android" && isSafeAndroidPackage(config.androidPackage || "")) {
+        var intentUrl = buildAndroidIntent(deepLink, config.androidPackage, destination);
+        if (intentUrl) primary = intentUrl;
+      }
+      return {
+        type: "deep-link",
+        deepLink: primary,
+        fallbackUrl: destination,
+        delayMs: clampDelay(config.fallbackDelayMs)
+      };
+    }
+    return { type: "navigate", url: destination };
+  }
+
+  function replaceOrReport(deps, url) {
+    try {
+      deps.replace(url);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function startRedirect(config, deps) {
+    var plan = planRedirect(config, deps);
+    if (plan.type === "stay") {
+      deps.setStatus(plan.reason);
+      return plan;
+    }
+    if (plan.type === "navigate") {
+      deps.setStatus("Redirecting…");
+      replaceOrReport(deps, plan.url);
+      return plan;
+    }
+
+    var leftPage = false;
+    var timerId = 0;
+
+    function clearTimer() {
+      if (timerId) {
+        deps.clearTimeout(timerId);
+        timerId = 0;
+      }
+    }
+
+    function arm(delay) {
+      clearTimer();
+      timerId = deps.setTimeout(function () {
+        timerId = 0;
+        if (leftPage || deps.isHidden()) return;
+        deps.setStatus("The app did not open. Opening the store…");
+        replaceOrReport(deps, plan.fallbackUrl);
+      }, delay);
+    }
+
+    deps.onVisibilityChange(function () {
+      if (deps.isHidden()) {
+        leftPage = true;
+        clearTimer();
+        return;
+      }
+      if (leftPage) {
+        leftPage = false;
+        deps.setStatus("Still in the browser. Opening the store…");
+        arm(500);
+      }
+    });
+
+    // pagehide covers iOS app switches. If the document is still visible afterwards,
+    // the app did not take over, so the store fallback is armed again.
+    deps.onPageHide(function () {
+      leftPage = true;
+      clearTimer();
+      deps.setTimeout(function () {
+        if (!deps.isHidden()) {
+          leftPage = false;
+          deps.setStatus("Still in the browser. Opening the store…");
+          arm(500);
+        }
+      }, 0);
+    });
+
+    deps.setStatus("Opening the app…");
+    arm(plan.delayMs);
+    if (!replaceOrReport(deps, plan.deepLink)) {
+      clearTimer();
+      leftPage = false;
+      deps.setStatus("The app link was blocked. Opening the store…");
+      replaceOrReport(deps, plan.fallbackUrl);
+    }
+    return plan;
+  }
+
+  function isBrowser() {
+    return typeof window !== "undefined" && !!window.document && !!window.location;
+  }
+
+  function startInBrowser(config) {
+    var statusEl = document.getElementById("redirect-status");
+    startRedirect(config, {
+      userAgent: navigator.userAgent || "",
+      platform: navigator.platform || "",
+      maxTouchPoints: navigator.maxTouchPoints || 0,
+      userAgentData: navigator.userAgentData || null,
+      locationSearch: window.location.search || "",
+      isHidden: function () {
+        return document.hidden === true || document.visibilityState === "hidden";
+      },
+      setStatus: function (text) {
+        if (statusEl) statusEl.textContent = text;
+      },
+      replace: function (url) {
+        window.location.replace(url);
+      },
+      setTimeout: function (fn, ms) {
+        return window.setTimeout(fn, ms);
+      },
+      clearTimeout: function (id) {
+        window.clearTimeout(id);
+      },
+      onVisibilityChange: function (fn) {
+        document.addEventListener("visibilitychange", fn);
+      },
+      onPageHide: function (fn) {
+        window.addEventListener("pagehide", fn);
+      }
+    });
+  }
+
+  if (isBrowser()) startInBrowser(CONFIG);
+
+  if (typeof module !== "undefined" && module.exports &&
+      typeof process !== "undefined" && process.env && process.env.REDIRECT_TEST === "1") {
+    module.exports = {
+      CONFIG: CONFIG,
+      isSafeHttpUrl: isSafeHttpUrl,
+      isSafeDeepLink: isSafeDeepLink,
+      isSafeAndroidPackage: isSafeAndroidPackage,
+      detectPlatform: detectPlatform,
+      buildAndroidIntent: buildAndroidIntent,
+      planRedirect: planRedirect,
+      startRedirect: startRedirect,
+      clampDelay: clampDelay
+    };
+  }
+})();
+  </script>
 </body>
 </html>
