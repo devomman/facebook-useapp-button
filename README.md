@@ -1,77 +1,44 @@
-# facebook-useapp-button
-** Use a Mobile App or Website Redirecting by Simply use a HTML File.
+# Facebook Use App button redirect
 
-[![N|Solid](https://github.com/omman/facebook-useapp-button/blob/master/fbuseappbutton.png)](https://github.com/omman/facebook-useapp-button/)
+One HTML file for a Facebook Page **Use App** button. It sends an iPhone or iPad to an App Store URL, an Android device to a Google Play URL, and every other browser to a website.
 
-- How to Use:
-1) Chek your Device :
-##### Browser List :
-- /Edge\/\d+/
-- /MSIE 9/
-- /MSIE 10/
-- /MSIE 11/
-- /MSIE\s\d/
-- /rv\:11/
-- /Firefox\W\d/
-- /Chrom(e|ium)\W\d|CriOS\W\d/
-- /\bSafari\W\d/
-- /\bOpera\W\d/
-- /\bOPR\W\d/
+![Facebook Page button labeled Use App](fbuseappbutton.png)
 
-##### OS List :
-- /Windows NT 10/
-- /Windows NT 6\.0/
-- /Windows NT 6\.1/
-- /Windows NT 6\.\d/
-- /Windows NT 5\.1/
-- /Windows NT [1-5]\./
-- /Mac/
-- /Linux/
-- /X11/
-##### Mobile List :
-- /iPhone/
-- /iP[oa]d/
-- /Android/
-- /Windows Phone/
-- /Lumia/
-- /BlackBerry/
-- /PlayBook/
-- /BB10/
-- /webOS/
-- /Mobile Safari/
-- /IEMobile/
-- /Opera Mini/
-- /\bCrMo\/
-- /Opera Mobi/
+## Set the destinations
 
-##### Tab List :
-- /Tablet/
-- /iPad/
+Open [`redirect-app.html`](redirect-app.html). The script assigns three addresses:
 
+- the App Store URL for an iPhone or iPad user agent
+- the Google Play URL for an Android user agent
+- the website URL for every other browser
 
-2) Download the redirect-app.html and Edit the code as you need
+The addresses in the file are placeholders. Replace them with the `https://` URLs for your app and site, then upload the file. A typical public address is `https://yourdomain.com/redirect-app.html`.
+
+## Add the Facebook button
+
+1. Open the Facebook Page.
+2. Add a button and choose **Use App**.
+3. Paste the URL of the uploaded file.
+
+Someone who taps the button loads your file. The script reads the user agent and navigates to the matching destination. It does not take a destination from the query string or the hash.
+
+## Keep the redirect closed
+
+Edit destinations only inside the file. Do not send people to an address taken from `?url=` or the hash. That is an open redirect: anyone can wrap your Facebook URL around a phishing site, and the Page button still looks like yours.
+
+Use `https://` for the store and the website. A `javascript:` or `data:` destination runs or loads in the visitor's browser. Do not add a `<base>` tag, an iframe, or a meta refresh. Those move the visitor without the checks you can see in the script.
+
+Host the file on a domain you control. Prefer `location.replace` over assigning `window.location`, so the redirect page does not trap the Back button.
+
+Automatic redirects fail in some in-app browsers, and they give someone using a keyboard or a screen reader no choice. When the visit should wait for a click, publish a normal HTML page of links beside this file.
+
+## Check changes
+
+GitHub Actions runs on pull requests and on `master`:
+
+```sh
+node scripts/check-redirect-html.js
+node test/check-redirect-html.test.js
 ```
-<!DOCTYPE HTML>
-<html>
-<head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>Online Redirection by Devomman</title>
-<script type="text/javascript"> // <![CDATA[
-//iPhone User:
-if((navigator.userAgent.match(/iPhone|iPad/i))) {
-    window.location = "https://apps.apple.com/app/xxxxxxxx";}
-//Android User:
-else if((navigator.userAgent.match(/android|Tablet/i))) {
-    window.location = "https://play.google.com/store/apps/details?xxxxxxxxxxx";}
-//Website User:
-else  {
-    window.location = "http://devomman.com";}
-// This Code Generate by Muhammad Omman
-// email:devomman@gmail.com
-</script>
-</body>
-</html>
-```
-3) Upload to your host
-Ex. yourdomain.com/redirect-app.html
-4) Goto your facebook page add a button then use app and add yourdomain.com/redirect-app.html link
+
+The checker looks at every HTML file in the repository root. It requires a doctype and a title, and it rejects dangerous schemes, embedded URL credentials, protocol-relative redirects, meta refresh, base tags, and iframes. `redirect-app.html` must still contain an App Store URL and a Play Store URL.
